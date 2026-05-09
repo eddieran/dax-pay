@@ -33,6 +33,8 @@ public class TransferAssistService {
      */
     @Transactional(rollbackFor = Exception.class)
     public TransferOrder createOrder(TransferParam param) {
+        // 防御性: 拒绝指向内网/本机/非http协议地址 (CWE-918)
+        org.dromara.daxpay.payment.common.util.NotifyUrlValidator.validate(param.getNotifyUrl());
         // 创建转账订单
         TransferOrder transferOrder = new TransferOrder()
                 .setTransferNo(TradeNoGenerateUtil.transfer())

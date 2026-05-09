@@ -192,6 +192,8 @@ public class RefundService {
      * 更新退款订单信息
      */
     private void updateOrder(RefundParam param, RefundOrder order){
+        // 防御性: 拒绝指向内网/本机/非http协议地址 (CWE-918)
+        org.dromara.daxpay.payment.common.util.NotifyUrlValidator.validate(param.getNotifyUrl());
         order.setAttach(param.getAttach())
                 .setClientIp(param.getClientIp())
                 .setNotifyUrl(param.getNotifyUrl())

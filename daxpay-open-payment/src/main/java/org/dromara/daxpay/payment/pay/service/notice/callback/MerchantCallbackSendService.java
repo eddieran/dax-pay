@@ -7,6 +7,7 @@ import cn.bootx.platform.starter.redis.delay.service.DelayJobService;
 import org.dromara.daxpay.payment.common.code.DaxPayCode;
 import org.dromara.daxpay.payment.common.result.DaxNoticeResult;
 import org.dromara.daxpay.payment.pay.dao.notice.callback.MerchantCallbackRecordManager;
+import org.dromara.daxpay.payment.common.util.NotifyUrlValidator;
 import org.dromara.daxpay.payment.pay.dao.notice.callback.MerchantCallbackTaskManager;
 import org.dromara.daxpay.payment.pay.entity.notice.callback.MerchantCallbackRecord;
 import org.dromara.daxpay.payment.pay.entity.notice.callback.MerchantCallbackTask;
@@ -62,6 +63,8 @@ public class MerchantCallbackSendService {
                 .setReqCount(task.getSendCount()+1);
         String body = null;
         try {
+            // 防御性: 校验URL, 拒绝指向内网/本机/非http协议地址 (CWE-918)
+            NotifyUrlValidator.validate(task.getUrl());
             // 构造通知消息并签名
             var daxResult = new DaxNoticeResult<>(SUCCESS_CODE, JacksonUtil.parseObj(task.getContent()), SUCCESS_MSG)
                     .setMchNo(task.getMchNo())
